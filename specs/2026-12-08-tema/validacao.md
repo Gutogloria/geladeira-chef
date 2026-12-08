@@ -42,3 +42,5 @@ Os mesmos das fases anteriores: Android SDK em `D:\Android\Sdk` com a plataforma
 | V11 | aprovado (2026-12-08) | `git diff --name-status main`: 18 `A` e 2 `M` |
 
 Os pixels de fundo das capturas foram lidos no ponto (100, 600) da tela, fora do texto.
+
+**Correção posterior (Fase 4, 2026-12-08):** os pesos 500 e 600 da Inter não eram aplicados; todo texto em Inter saía com peso 400. A V3 desta fase não pegou o erro porque só conferia a família da fonte. A correção está em `Type.kt`, com o teste `interAplicaCadaPesoNoEixoWghtDoArquivoVariavel`; detalhes em [../2026-12-08-navegacao/plano.md](../2026-12-08-navegacao/plano.md).

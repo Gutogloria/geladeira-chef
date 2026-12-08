@@ -1,3 +1,18 @@
 <resources>
     <string name="app_name">Geladeira Chef</string>
+
+    <!-- Telas provisórias da Fase 4 (navegação). O conteúdo real vem nas fases de cada tela. -->
+    <string name="placeholder_message">Tela provisória. O layout do Stitch entra numa próxima fase.</string>
+
+    <string name="capture_title">Tela inicial</string>
+    <string name="capture_placeholder_next">Ir para ingredientes</string>
+
+    <string name="ingredients_title">Ingredientes reconhecidos</string>
+    <string name="ingredients_placeholder_next">Ir para receitas</string>
+
+    <string name="recipes_title">Receitas sugeridas</string>
+    <string name="recipes_placeholder_next">Ver receita de exemplo</string>
+
+    <string name="recipe_detail_title">Detalhe da receita</string>
+    <string name="recipe_detail_placeholder_id">Receita: %1$s</string>
 </resources>

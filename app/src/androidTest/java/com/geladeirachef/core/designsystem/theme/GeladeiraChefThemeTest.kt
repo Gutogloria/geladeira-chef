@@ -5,6 +5,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.text.font.FontListFontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.ResourceFont
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -70,6 +73,22 @@ class GeladeiraChefThemeTest {
         assertEquals(GildaDisplay, typography.headlineMedium.fontFamily)
         assertEquals(Inter, typography.bodyLarge.fontFamily)
         assertEquals(Inter, typography.labelLarge.fontFamily)
+    }
+
+    // Sem o eixo "wght" explícito, o Android usava o peso padrão do arquivo variável
+    // e todo texto em Inter saía regular (bug encontrado na Fase 4).
+    @Test
+    fun interAplicaCadaPesoNoEixoWghtDoArquivoVariavel() {
+        val fonts = (Inter as FontListFontFamily).fonts.map { it as ResourceFont }
+
+        assertEquals(
+            listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold),
+            fonts.map { it.weight },
+        )
+        fonts.forEach { font ->
+            val wght = font.variationSettings.settings.single { it.axisName == "wght" }
+            assertEquals(font.weight.weight.toFloat(), wght.toVariationValue(null), 0f)
+        }
     }
 
     @Test
