@@ -5,7 +5,7 @@ Agrupa as fases 6 a 12 do [roteiro](../roteiro.md). Telas 1 e 2 do Stitch "Gelad
 ## Requisitos
 - **R1. Tela inicial (Stitch 1):** fundo pastel em degradê, cabeçalho com a marca, selo "Receitas em segundos", título "O que tem na sua geladeira hoje?", texto de apoio, botões "Tirar foto da geladeira" (principal) e "Escolher da galeria" (secundário) e o rodapé com 1. Fotografe, 2. Confirme e 3. Cozinhe.
 - **R2. Câmera:** usa o app de câmera do aparelho (`TakePicture`) salvando num arquivo do cache, compartilhado via `FileProvider`. Como o app não declara a permissão `CAMERA`, não há pedido de permissão. Se o aparelho não tiver app de câmera, aparece um aviso. A foto pendente sobrevive à morte do processo enquanto a câmera está aberta.
-- **R3. Galeria:** seletor de arquivos do Android (`GetContent` com `image/*`), sem permissão de armazenamento. Ele mostra pastas como Downloads, onde ficam as imagens arrastadas para o emulador (antes era o Photo Picker, que só mostra a galeria de mídia; ver o ajuste no fim).
+- **R3. Galeria:** seletor de arquivos do Android (`OpenDocument` com `image/*`), sem permissão de armazenamento. Ele abre direto com pastas como Downloads, onde ficam as imagens arrastadas para o emulador (antes era o Photo Picker, que só mostra a galeria de mídia; ver os ajustes no fim).
 - **R4. Envio ao Gemini:** a foto é reduzida (lado maior até 1280 px, JPEG 85) e enviada com um pedido em pt-BR. A resposta é um JSON `{"ingredientes": [..]}`, e os nomes são limpos: sem vazios, sem repetidos (ignorando maiúsculas) e com a primeira letra maiúscula.
 - **R5. Ingredientes reconhecidos (Stitch 2):** barra com voltar, "Etapa 2 de 4", título e contador de itens; título "Confira sua lista"; campo "Adicionar outro ingrediente" com o botão "Adicionar"; lista com botão de remover em cada item; botão fixo "Sugerir receitas", desligado com a lista vazia.
 - **R6. Estados da tela 2:** carregando ("Analisando sua foto…"), erro com mensagem para cada `AiFailure` e "Tentar de novo", e lista vazia (nenhum ingrediente reconhecido), em que ainda dá para adicionar à mão.
@@ -59,3 +59,12 @@ Ajuste (branch `fix/galeria-seletor-arquivos`): o Photo Picker não mostrava as 
 | A2 | aprovado | 46 testes JVM |
 | A3 | aprovado | 30 testes instrumentados, incluindo o `GeminiSmokeTest` com a chave |
 | A4 | aprovado, com um toque a mais | No emulador (API 37), o próprio Android redireciona `GET_CONTENT` com `image/*` para a tela do Photo Picker, e a imagem em Downloads não aparece na grade. O menu ⋮ → "Browse…" abre o seletor de arquivos; em Downloads, a imagem enviada aparece, e escolhê-la levou à tela 2 com 23 ingredientes reconhecidos pelo Gemini |
+
+Ajuste 2 (branch `fix/galeria-open-document`): para tirar o toque a mais, "Escolher da galeria" passou a usar `ActivityResultContracts.OpenDocument` com `image/*` (`ACTION_OPEN_DOCUMENT`), que o Android não redireciona ao Photo Picker. A skill `android-architecture` cita essa escolha. Mesmas validações A1 a A4:
+
+| # | Status | Observação |
+|---|---|---|
+| A1 | aprovado | 0 erros; os 3 avisos já aceitos |
+| A2 | aprovado | 46 testes JVM |
+| A3 | aprovado | 30 testes instrumentados. Numa das rodadas o `GeminiSmokeTest` falhou: era um erro momentâneo do próprio Gemini. Sozinho, ele passou 6 vezes seguidas |
+| A4 | aprovado | O botão abre direto o seletor de arquivos em Downloads; a imagem enviada leva à tela 2. O Gemini estava instável ("O Gemini está fora do ar…"); após "Tentar de novo", vieram 20 ingredientes, o que mostra que o app continua lendo a imagem escolhida |

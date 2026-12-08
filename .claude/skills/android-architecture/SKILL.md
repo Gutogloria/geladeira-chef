@@ -106,7 +106,7 @@ app/src/main/java/<pacote-base>/
 - Material 3: tema único em `core/designsystem`, cores e tipografia via `MaterialTheme`, suporte a tema escuro e cores dinâmicas. Nada de cor ou tamanho de fonte fixo espalhado pelas telas.
 - Textos na UI vêm de `strings.xml` (`stringResource`), nunca literais em `.kt`. Imagens com `contentDescription` (ou `null` se forem decorativas) e alvos de toque de no mínimo 48dp.
 - Navegação com Navigation Compose e rotas type-safe (`@Serializable`). Cada feature expõe uma extensão `NavGraphBuilder.xxxScreen(...)` e uma `NavController.navigateToXxx(...)`; passe só IDs ou dados simples como argumento.
-- Câmera/galeria com as APIs de Activity Result no Compose (`rememberLauncherForActivityResult`, Photo Picker `PickVisualMedia`) e permissões pedidas em tempo de execução.
+- Câmera/galeria com as APIs de Activity Result no Compose (`rememberLauncherForActivityResult`): câmera com `TakePicture` e galeria com o seletor de arquivos do Android (`OpenDocument` com `image/*`), que mostra pastas como Downloads. Não use `GetContent` com `image/*` nem `PickVisualMedia`: no Android 14+ os dois abrem o Photo Picker, que não lista Downloads. Permissões, quando houver, são pedidas em tempo de execução.
 - Cada `XxxScreen` tem ao menos um `@Preview` com estado de exemplo.
 
 ## 7. Kotlin

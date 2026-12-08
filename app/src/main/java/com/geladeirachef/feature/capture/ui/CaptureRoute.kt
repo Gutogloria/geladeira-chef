@@ -15,7 +15,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.geladeirachef.R
 
-private const val IMAGE_MIME_TYPE = "image/*"
+private val IMAGE_MIME_TYPES = arrayOf("image/*")
 
 /** Liga a tela inicial ao [CaptureViewModel], à câmera do aparelho e ao seletor de arquivos. */
 @Composable
@@ -31,8 +31,9 @@ fun CaptureRoute(
     val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
         viewModel.onPhotoCaptured(success)
     }
-    // Seletor de arquivos do sistema (e não o Photo Picker): mostra pastas como Downloads.
-    val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+    // Seletor de arquivos do sistema (OPEN_DOCUMENT): abre direto com pastas como Downloads.
+    // GetContent com image/* é redirecionado ao Photo Picker no Android 14+, que não mostra Downloads.
+    val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         viewModel.onGalleryPhotoPicked(uri?.toString())
     }
 
@@ -65,7 +66,7 @@ fun CaptureRoute(
         onTakePhotoClick = viewModel::onTakePhotoClick,
         onPickFromGalleryClick = {
             try {
-                galleryLauncher.launch(IMAGE_MIME_TYPE)
+                galleryLauncher.launch(IMAGE_MIME_TYPES)
             } catch (_: ActivityNotFoundException) {
                 viewModel.onGalleryPhotoPicked(null)
             }

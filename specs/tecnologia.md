@@ -14,7 +14,7 @@ O projeto segue **obrigatoriamente** a skill [`android-architecture`](../.claude
 | Assíncrono | Coroutines e Flow |
 | Rede | Retrofit + OkHttp + kotlinx.serialization |
 | Imagens | Coil (exibir a foto) |
-| Foto | Seletor de arquivos do Android (`GetContent`, `image/*`) e captura pela câmera via Activity Result |
+| Foto | Seletor de arquivos do Android (`OpenDocument`, `image/*`) e captura pela câmera via Activity Result |
 | Build | Gradle Kotlin DSL + version catalog |
 | minSdk | 26 (Android 8.0) |
 | targetSdk / compileSdk | a versão estável mais recente no início da implementação |
