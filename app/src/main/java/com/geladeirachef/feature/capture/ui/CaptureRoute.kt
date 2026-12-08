@@ -2,7 +2,6 @@ package com.geladeirachef.feature.capture.ui
 
 import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -16,7 +15,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.geladeirachef.R
 
-/** Liga a tela inicial ao [CaptureViewModel], à câmera do aparelho e ao seletor de fotos. */
+private const val IMAGE_MIME_TYPE = "image/*"
+
+/** Liga a tela inicial ao [CaptureViewModel], à câmera do aparelho e ao seletor de arquivos. */
 @Composable
 fun CaptureRoute(
     onPhotoSelected: (photoUri: String) -> Unit,
@@ -30,7 +31,8 @@ fun CaptureRoute(
     val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success ->
         viewModel.onPhotoCaptured(success)
     }
-    val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+    // Seletor de arquivos do sistema (e não o Photo Picker): mostra pastas como Downloads.
+    val galleryLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         viewModel.onGalleryPhotoPicked(uri?.toString())
     }
 
@@ -62,7 +64,11 @@ fun CaptureRoute(
     CaptureScreen(
         onTakePhotoClick = viewModel::onTakePhotoClick,
         onPickFromGalleryClick = {
-            galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            try {
+                galleryLauncher.launch(IMAGE_MIME_TYPE)
+            } catch (_: ActivityNotFoundException) {
+                viewModel.onGalleryPhotoPicked(null)
+            }
         },
         snackbarHostState = snackbarHostState,
         modifier = modifier,
