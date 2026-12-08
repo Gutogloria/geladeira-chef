@@ -1,0 +1,103 @@
+package com.geladeirachef.feature.recipes.data
+
+import com.geladeirachef.core.common.AiFailure
+import com.geladeirachef.core.network.di.NetworkModule
+import com.geladeirachef.testing.FakeGeminiApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+
+class RecipeDataTest {
+
+    @get:Rule
+    val temp = TemporaryFolder()
+
+    private val json = NetworkModule.provideJson()
+
+    private fun recipeJson(name: String, steps: Int = 2) = """
+        {"nome":"$name","tempoMinutos":20,"dificuldade":"Fácil","porcoes":2,
+         "ingredientesQueTenho":["2 ovos"," "],"ingredientesQueFaltam":["Alho"],
+         "passos":[${(1..steps).joinToString(",") { """{"titulo":"Passo $it","descricao":"Faça $it"}""" }}]}
+    """.trimIndent()
+
+    private fun response(vararg recipes: String) = """{"receitas":[${recipes.joinToString(",")}]}"""
+
+    private fun remote(api: FakeGeminiApi) = RecipeRemoteDataSource(api.client(), json)
+
+    private fun local(file: File = File(temp.root, "receitas.json")) = RecipeLocalDataSource(file, json, Dispatchers.Unconfined)
+
+    @Test
+    fun remotoConverteAsReceitasComIdsELimpaListas() = runTest {
+        val api = FakeGeminiApi(response(recipeJson("Omelete"), recipeJson("Sopa"), recipeJson("Torta")))
+
+        val recipes = remote(api).suggestRecipes(listOf("Ovos", "Batata"), idPrefix = "abc").getOrThrow()
+
+        assertEquals(listOf("abc-1", "abc-2", "abc-3"), recipes.map { it.id })
+        assertEquals(listOf("2 ovos"), recipes[0].usedIngredients)
+        assertEquals(listOf("Alho"), recipes[0].missingIngredients)
+        assertEquals("Passo 1", recipes[0].steps[0].title)
+        val prompt = api.requests.single().contents[0].parts.single().text.orEmpty()
+        assertTrue("O prompt leva a lista: $prompt", "Ovos, Batata" in prompt)
+        assertEquals(RecipeRemoteDataSource.SCHEMA, api.requests.single().generationConfig?.responseJsonSchema)
+    }
+
+    @Test
+    fun remotoDescartaReceitasSemNomeOuSemPassosELimitaA3() = runTest {
+        val api = FakeGeminiApi(
+            response(recipeJson(""), recipeJson("Sem passos", steps = 0), recipeJson("A"), recipeJson("B"), recipeJson("C"), recipeJson("D")),
+        )
+
+        val recipes = remote(api).suggestRecipes(listOf("Ovos"), "x").getOrThrow()
+
+        assertEquals(listOf("A", "B", "C"), recipes.map { it.name })
+    }
+
+    @Test
+    fun remotoSemReceitaValidaViraRespostaInvalida() = runTest {
+        val result = remote(FakeGeminiApi(response(recipeJson("")))).suggestRecipes(listOf("Ovos"), "x")
+        assertTrue(result.exceptionOrNull() is AiFailure.InvalidResponse)
+    }
+
+    @Test
+    fun repositorioReusaAsReceitasParaAMesmaLista() = runTest {
+        val api = FakeGeminiApi(response(recipeJson("Omelete")))
+        val repository = RecipeRepositoryImpl(remote(api), local())
+
+        val first = repository.suggestRecipes(listOf("Ovos", "Batata")).getOrThrow()
+        val again = repository.suggestRecipes(listOf("batata", "ovos")).getOrThrow()
+
+        assertEquals(first, again)
+        assertEquals(1, api.requests.size)
+
+        repository.suggestRecipes(listOf("Ovos"))
+        assertEquals("Lista diferente pede de novo", 2, api.requests.size)
+    }
+
+    @Test
+    fun receitasSobrevivemAMorteDoProcessoPeloArquivo() = runTest {
+        val file = File(temp.root, "receitas.json")
+        val api = FakeGeminiApi(response(recipeJson("Omelete")))
+        val id = RecipeRepositoryImpl(remote(api), local(file)).suggestRecipes(listOf("Ovos")).getOrThrow().single().id
+
+        // Novo repositório (memória vazia), mesmo arquivo: como depois de o sistema matar o processo.
+        val restored = RecipeRepositoryImpl(remote(api), local(file))
+
+        assertEquals("Omelete", restored.getRecipe(id)?.name)
+        assertNull(restored.getRecipe("nao-existe"))
+        assertNotNull(restored.suggestRecipes(listOf("Ovos")).getOrNull())
+        assertEquals(1, api.requests.size)
+    }
+
+    @Test
+    fun arquivoCorrompidoEhIgnorado() = runTest {
+        val file = File(temp.root, "receitas.json").apply { writeText("{quebrado") }
+        assertNull(local(file).load())
+    }
+}

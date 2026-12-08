@@ -47,12 +47,36 @@
     <string name="ingredients_loading">Analisando sua foto…</string>
     <string name="ingredients_suggest_recipes">Sugerir receitas</string>
 
-    <!-- Telas provisórias 3 e 4 (o layout do Stitch entra na Entrega 3) -->
-    <string name="placeholder_message">Tela provisória. O layout do Stitch entra numa próxima fase.</string>
-
+    <!-- Tela 3: Receitas sugeridas -->
+    <string name="cd_back_to_ingredients">Voltar para ingredientes</string>
     <string name="recipes_title">Receitas sugeridas</string>
-    <string name="recipes_placeholder_next">Ver receita de exemplo</string>
+    <plurals name="recipes_count">
+        <item quantity="one">%d opção</item>
+        <item quantity="many">%d opções</item>
+        <item quantity="other">%d opções</item>
+    </plurals>
+    <string name="recipes_headline">Pratos para fazer agora</string>
+    <plurals name="recipes_supporting">
+        <item quantity="one">Selecionadas a partir do %d ingrediente da sua geladeira.</item>
+        <item quantity="many">Selecionadas a partir dos %d ingredientes da sua geladeira.</item>
+        <item quantity="other">Selecionadas a partir dos %d ingredientes da sua geladeira.</item>
+    </plurals>
+    <string name="recipes_loading">Criando receitas com seus ingredientes…</string>
+    <string name="recipe_minutes">%d min</string>
 
+    <!-- Tela 4: Detalhe da receita -->
+    <string name="cd_back_to_recipes">Voltar para receitas sugeridas</string>
     <string name="recipe_detail_title">Detalhe da receita</string>
-    <string name="recipe_detail_placeholder_id">Receita: %1$s</string>
+    <plurals name="recipe_servings">
+        <item quantity="one">%d porção</item>
+        <item quantity="many">%d porções</item>
+        <item quantity="other">%d porções</item>
+    </plurals>
+    <string name="recipe_have">Ingredientes que tenho</string>
+    <string name="recipe_missing">Ingredientes que faltam</string>
+    <string name="recipe_nothing_missing">Você já tem tudo o que precisa.</string>
+    <string name="recipe_steps">Passo a passo</string>
+    <string name="recipe_step_number">Passo %d</string>
+    <string name="recipe_not_found">Esta receita não está mais disponível. Volte e peça novas sugestões.</string>
+    <string name="action_back">Voltar</string>
 </resources>

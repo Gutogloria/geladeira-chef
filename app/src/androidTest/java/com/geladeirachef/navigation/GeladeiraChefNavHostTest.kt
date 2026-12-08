@@ -16,8 +16,10 @@ import com.geladeirachef.core.designsystem.theme.GeladeiraChefTheme
 import com.geladeirachef.feature.capture.navigation.CaptureDestination
 import com.geladeirachef.feature.ingredients.FAKE_INGREDIENTS
 import com.geladeirachef.feature.ingredients.navigation.IngredientsDestination
+import com.geladeirachef.feature.recipes.FAKE_RECIPES
 import com.geladeirachef.feature.recipes.navigation.RecipeDetailDestination
 import com.geladeirachef.feature.recipes.navigation.RecipesDestination
+import com.geladeirachef.testing.saveScreenshot
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Assert.assertEquals
@@ -26,6 +28,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
+/** Fluxo das 4 telas com o reconhecimento e as receitas falsos (FakeIngredientsModule e FakeRecipesModule). */
 @HiltAndroidTest
 class GeladeiraChefNavHostTest {
 
@@ -47,6 +50,11 @@ class GeladeiraChefNavHostTest {
     /** Simula a foto escolhida na tela 1 (câmera e galeria são apps externos). */
     private fun selectPhoto() {
         composeRule.runOnUiThread { navController.navigate(IngredientsDestination(PHOTO_URI)) }
+        composeRule.waitForIdle()
+    }
+
+    private fun pressBack(contentDescription: Int) {
+        composeRule.onNodeWithContentDescription(text(contentDescription)).performClick()
         composeRule.waitForIdle()
     }
 
@@ -81,27 +89,43 @@ class GeladeiraChefNavHostTest {
     }
 
     @Test
-    fun listaEditadaVaiParaAsReceitasEDepoisParaODetalhe() {
+    fun fluxoCompletoDaFotoAoDetalheDaReceita() {
         selectPhoto()
+        composeRule.saveScreenshot("tela2")
         composeRule.onNodeWithContentDescription(text(R.string.ingredients_remove, "Tomate")).performClick()
 
         composeRule.onNodeWithText(text(R.string.ingredients_suggest_recipes)).performClick()
+        composeRule.waitForIdle()
 
         assertCurrentRoute<RecipesDestination>()
-        val recipes = navController.currentBackStackEntry?.toRoute<RecipesDestination>()
-        assertEquals(listOf("Ovos", "Queijo"), recipes?.ingredients)
+        assertEquals(listOf("Ovos", "Queijo"), navController.currentBackStackEntry?.toRoute<RecipesDestination>()?.ingredients)
+        composeRule.onNodeWithText("3 opções").assertIsDisplayed()
+        composeRule.saveScreenshot("tela3")
 
-        composeRule.onNodeWithText(text(R.string.recipes_placeholder_next)).performClick()
+        val recipe = FAKE_RECIPES.first()
+        composeRule.onNodeWithText(recipe.name).performClick()
+        composeRule.waitForIdle()
+
         assertCurrentRoute<RecipeDetailDestination>()
+        assertEquals(recipe.id, navController.currentBackStackEntry?.toRoute<RecipeDetailDestination>()?.recipeId)
+        composeRule.onNodeWithText(text(R.string.recipe_have)).assertIsDisplayed()
+        composeRule.saveScreenshot("tela4")
     }
 
     @Test
-    fun voltarDaTela2RetornaParaATelaInicial() {
+    fun voltarPelasBarrasRefazOCaminhoAteATelaInicial() {
         selectPhoto()
-
-        composeRule.onNodeWithContentDescription(text(R.string.cd_back_to_capture)).performClick()
+        composeRule.onNodeWithText(text(R.string.ingredients_suggest_recipes)).performClick()
+        composeRule.onNodeWithText(FAKE_RECIPES.first().name).performClick()
         composeRule.waitForIdle()
 
+        pressBack(R.string.cd_back_to_recipes)
+        assertCurrentRoute<RecipesDestination>()
+
+        pressBack(R.string.cd_back_to_ingredients)
+        assertCurrentRoute<IngredientsDestination>()
+
+        pressBack(R.string.cd_back_to_capture)
         assertCurrentRoute<CaptureDestination>()
     }
 
@@ -111,8 +135,7 @@ class GeladeiraChefNavHostTest {
         composeRule.onNodeWithContentDescription(text(R.string.ingredients_remove, "Ovos")).performClick()
         composeRule.onNodeWithText(text(R.string.ingredients_suggest_recipes)).performClick()
 
-        composeRule.runOnUiThread { navController.popBackStack() }
-        composeRule.waitForIdle()
+        pressBack(R.string.cd_back_to_ingredients)
 
         assertCurrentRoute<IngredientsDestination>()
         composeRule.onNodeWithText("Ovos").assertDoesNotExist()

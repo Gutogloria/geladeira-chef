@@ -32,7 +32,10 @@ fun GeladeiraChefNavHost(
             onBackClick = { navController.popBackStack() },
             onSuggestRecipes = navController::navigateToRecipes,
         )
-        recipesScreen(onRecipeClick = navController::navigateToRecipeDetail)
-        recipeDetailScreen()
+        recipesScreen(
+            onBackClick = { navController.popBackStack() },
+            onRecipeClick = navController::navigateToRecipeDetail,
+        )
+        recipeDetailScreen(onBackClick = { navController.popBackStack() })
     }
 }
