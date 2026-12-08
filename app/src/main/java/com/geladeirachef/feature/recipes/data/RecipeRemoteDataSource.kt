@@ -66,13 +66,19 @@ class RecipeRemoteDataSource @Inject constructor(
             prepTimeMinutes = tempoMinutos.coerceAtLeast(1),
             difficulty = dificuldade.trim().ifEmpty { "Fácil" },
             servings = porcoes.coerceAtLeast(1),
-            usedIngredients = ingredientesQueTenho.map(String::trim).filter(String::isNotEmpty),
-            missingIngredients = ingredientesQueFaltam.map(String::trim).filter(String::isNotEmpty),
+            usedIngredients = ingredientesQueTenho.cleanLines(),
+            missingIngredients = ingredientesQueFaltam.cleanLines(),
             steps = steps,
         )
     }
 
+    /** Sem linhas vazias e com a primeira letra maiúscula ("manteiga" → "Manteiga"; "2 ovos" fica igual). */
+    private fun List<String>.cleanLines(): List<String> =
+        map { it.trim().replaceFirstChar { c -> c.titlecase(LOCALE) } }.filter(String::isNotEmpty)
+
     internal companion object {
+        private val LOCALE: java.util.Locale = java.util.Locale.forLanguageTag("pt-BR")
+
         val DIFFICULTIES = listOf("Muito fácil", "Fácil", "Média", "Difícil")
 
         fun prompt(ingredients: List<String>): String = """
@@ -80,7 +86,7 @@ class RecipeRemoteDataSource @Inject constructor(
             diferentes e práticas que usem principalmente estes ingredientes que a pessoa tem em casa:
             ${ingredients.joinToString(", ")}.
             Regras:
-            - Tudo em português do Brasil.
+            - Tudo em português do Brasil, com acentuação correta (ex.: "xícara", "óleo", "até").
             - Considere que ela tem sal, óleo e água; qualquer outro item que não está na lista vai em "ingredientesQueFaltam" (no máximo 4).
             - "ingredientesQueTenho": os itens da lista que a receita usa, com quantidade (ex.: "2 ovos", "1/2 cebola picada").
             - "tempoMinutos": tempo total realista, em minutos.

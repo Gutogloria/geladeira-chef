@@ -47,7 +47,7 @@ class IngredientRemoteDataSource @Inject constructor(
             Você é um assistente de cozinha. Olhe a foto (geladeira, despensa ou bancada) e liste os
             alimentos e ingredientes culinários que dá para identificar.
             Regras:
-            - Nomes curtos e simples em português do Brasil, como se fala no mercado (ex.: "Ovos", "Tomate", "Queijo muçarela").
+            - Nomes curtos e simples em português do Brasil, como se fala no mercado e com acentuação correta (ex.: "Ovos", "Tomate", "Queijo muçarela", "Iogurte").
             - Sem quantidades, sem marcas e sem repetir o mesmo ingrediente.
             - Ignore embalagens vazias e objetos que não são comida.
             - Se não houver nenhum alimento na foto, devolva a lista vazia.

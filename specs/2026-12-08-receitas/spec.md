@@ -35,5 +35,7 @@ Agrupa as fases 13 a 17 do [roteiro](../roteiro.md). Telas 3 e 4 do Stitch "Gela
 | V2 | aprovado | 46 testes JVM (12 novos: `RecipeDataTest` 6, `RecipesViewModelsTest` 6) |
 | V3 | aprovado | 31 testes instrumentados, entre eles o fluxo completo 1 → 4 e a volta pelas barras; o `GeminiSmokeTest` foi ignorado porque ainda não há chave |
 | V4 | aprovado | Sem chave, o app para na tela 2 com a mensagem de chave ausente. As capturas das telas 2, 3 e 4 com dados falsos (`saveScreenshot` no `GeladeiraChefNavHostTest`) batem com o Stitch, exceto a foto do prato, que virou a área ilustrada (R2) |
-| V5 | **pendente** | Depende da `GEMINI_API_KEY` no `local.properties` |
+| V5 | aprovado | Com a chave e uma foto real de geladeira: o Gemini reconheceu iogurte, queijo, ovos, sucos e outros itens; a lista foi editada (remover e adicionar); vieram 3 receitas; o detalhe mostrou ingredientes que tem, que faltam e os passos. Voltar e a morte do processo (`am kill`) trouxeram as mesmas receitas, sem nova chamada. Um 5xx momentâneo do Gemini mostrou "O Gemini está fora do ar…", e "Tentar de novo" recuperou |
 | V6 | aprovado | 0 `.java`, 0 `res/layout`, chave fora do Git, nenhuma cor fixa ou `.sp` fora do tema, nenhum resto das telas provisórias, 18 `A` / 6 `M` |
+
+Ajuste após o teste com a chave (branch `fix/textos-gemini`): o Gemini às vezes escrevia sem acento ("xicara", "oleo") e começava itens com minúscula ("manteiga"). Os prompts agora pedem acentuação correta, e as linhas de ingredientes recebem a primeira letra maiúscula. Conferido de novo no emulador ("até", "homogêneos", "Sal a gosto").

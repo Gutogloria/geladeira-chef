@@ -31,7 +31,7 @@ Agrupa a Fase 5 do [roteiro](../roteiro.md). Segue [tecnologia.md](../tecnologia
 |---|---|---|
 | V1 | aprovado | 0 erros; os 3 avisos já aceitos (ícone, Kotlin 2.5.0 para os plugins compose e serialization) |
 | V2 | aprovado | `GeminiClientTest`: 14 testes |
-| V3 | aprovado com pendência | 13 testes anteriores passam; o `GeminiSmokeTest` foi **ignorado** porque ainda não há `GEMINI_API_KEY`, e a chamada real fica para quando a chave for configurada |
+| V3 | aprovado | 13 testes anteriores passam. O `GeminiSmokeTest` foi ignorado até a chave ser configurada; com a chave, passou (chamada real ao `gemini-3.5-flash-lite` em cerca de 10 s, JSON no formato pedido) |
 | V4 | aprovado | `local.properties` ignorado; nenhuma chave no Git |
 | V5 | aprovado | 10 `A`, 3 `M` |
 

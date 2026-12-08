@@ -23,7 +23,7 @@ class RecipeDataTest {
 
     private fun recipeJson(name: String, steps: Int = 2) = """
         {"nome":"$name","tempoMinutos":20,"dificuldade":"Fácil","porcoes":2,
-         "ingredientesQueTenho":["2 ovos"," "],"ingredientesQueFaltam":["Alho"],
+         "ingredientesQueTenho":["2 ovos"," "],"ingredientesQueFaltam":[" alho"],
          "passos":[${(1..steps).joinToString(",") { """{"titulo":"Passo $it","descricao":"Faça $it"}""" }}]}
     """.trimIndent()
 
