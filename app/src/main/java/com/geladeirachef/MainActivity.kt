@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import com.geladeirachef.core.designsystem.theme.GeladeiraChefTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -23,8 +24,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            // Fase 1: tema padrão do Material 3. A Fase 3 troca pelo tema do Stitch em core/designsystem.
-            MaterialTheme {
+            GeladeiraChefTheme {
                 AppPlaceholder()
             }
         }
@@ -42,7 +42,7 @@ private fun AppPlaceholder(modifier: Modifier = Modifier) {
         ) {
             Text(
                 text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.headlineMedium,
+                style = MaterialTheme.typography.displaySmall,
             )
         }
     }
@@ -51,7 +51,7 @@ private fun AppPlaceholder(modifier: Modifier = Modifier) {
 @Preview(showBackground = true)
 @Composable
 private fun AppPlaceholderPreview() {
-    MaterialTheme {
+    GeladeiraChefTheme {
         AppPlaceholder()
     }
 }
