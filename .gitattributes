@@ -1,0 +1,4 @@
+# Scripts do Gradle Wrapper com a quebra de linha que cada sistema exige.
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary
