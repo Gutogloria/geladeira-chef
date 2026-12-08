@@ -27,8 +27,11 @@ fun GeladeiraChefNavHost(
         startDestination = CaptureDestination,
         modifier = modifier,
     ) {
-        captureScreen(onContinue = navController::navigateToIngredients)
-        ingredientsScreen(onSuggestRecipes = navController::navigateToRecipes)
+        captureScreen(onPhotoSelected = navController::navigateToIngredients)
+        ingredientsScreen(
+            onBackClick = { navController.popBackStack() },
+            onSuggestRecipes = navController::navigateToRecipes,
+        )
         recipesScreen(onRecipeClick = navController::navigateToRecipeDetail)
         recipeDetailScreen()
     }

@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import org.junit.Rule
@@ -22,30 +21,15 @@ class MainActivityTest {
 
     private fun text(@StringRes id: Int): String = composeRule.activity.getString(id)
 
-    private fun pressSystemBack() {
-        composeRule.runOnUiThread { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
-        composeRule.waitForIdle()
-    }
-
     @Test
     fun mostraONomeDoApp() {
         composeRule.onNodeWithText(text(R.string.app_name)).assertIsDisplayed()
     }
 
     @Test
-    fun voltarDoSistemaRefazOCaminhoAteATelaInicial() {
-        composeRule.onNodeWithText(text(R.string.capture_placeholder_next)).performClick()
-        composeRule.onNodeWithText(text(R.string.ingredients_placeholder_next)).performClick()
-        composeRule.onNodeWithText(text(R.string.recipes_placeholder_next)).performClick()
-        composeRule.onNodeWithText(text(R.string.recipe_detail_title)).assertIsDisplayed()
-
-        pressSystemBack()
-        composeRule.onNodeWithText(text(R.string.recipes_title)).assertIsDisplayed()
-
-        pressSystemBack()
-        composeRule.onNodeWithText(text(R.string.ingredients_title)).assertIsDisplayed()
-
-        pressSystemBack()
-        composeRule.onNodeWithText(text(R.string.capture_title)).assertIsDisplayed()
+    fun abreNaTelaInicialComCameraEGaleria() {
+        composeRule.onNodeWithText(text(R.string.capture_headline)).assertIsDisplayed()
+        composeRule.onNodeWithText(text(R.string.capture_take_photo)).assertIsDisplayed()
+        composeRule.onNodeWithText(text(R.string.capture_pick_gallery)).assertIsDisplayed()
     }
 }

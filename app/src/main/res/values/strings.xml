@@ -1,14 +1,54 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="pt">
     <string name="app_name">Geladeira Chef</string>
 
-    <!-- Telas provisórias da Fase 4 (navegação). O conteúdo real vem nas fases de cada tela. -->
-    <string name="placeholder_message">Tela provisória. O layout do Stitch entra numa próxima fase.</string>
+    <!-- Comuns -->
+    <string name="step_indicator">Etapa %1$d de %2$d</string>
+    <string name="action_retry">Tentar de novo</string>
+    <string name="cd_back_to_capture">Voltar para a tela inicial</string>
 
-    <string name="capture_title">Tela inicial</string>
-    <string name="capture_placeholder_next">Ir para ingredientes</string>
+    <!-- Mensagens de falha da IA -->
+    <string name="error_no_internet">Sem conexão. Confira a internet e tente de novo.</string>
+    <string name="error_missing_api_key">A chave do Gemini não está configurada. Adicione GEMINI_API_KEY no local.properties e gere o app de novo.</string>
+    <string name="error_invalid_api_key">A chave do Gemini foi recusada. Confira a GEMINI_API_KEY no local.properties.</string>
+    <string name="error_rate_limited">Muitos pedidos ao Gemini agora. Espere um pouco e tente de novo.</string>
+    <string name="error_service_unavailable">O Gemini está fora do ar no momento. Tente de novo em instantes.</string>
+    <string name="error_blocked">O Gemini não pôde analisar este conteúdo. Tente outra foto.</string>
+    <string name="error_invalid_response">Não foi possível entender a resposta do Gemini. Tente de novo.</string>
+    <string name="error_image_unreadable">Não foi possível ler a foto. Tente tirar ou escolher outra.</string>
+    <string name="error_generic">Algo deu errado. Tente de novo.</string>
 
+    <!-- Tela 1: Tela inicial -->
+    <string name="capture_badge_practical">Cozinha prática</string>
+    <string name="capture_badge_fast">Receitas em segundos</string>
+    <string name="capture_headline">O que tem na sua geladeira hoje?</string>
+    <string name="capture_supporting">Fotografe seus ingredientes e receba sugestões de pratos deliciosos para fazer agora.</string>
+    <string name="capture_take_photo">Tirar foto da geladeira</string>
+    <string name="capture_pick_gallery">Escolher da galeria</string>
+    <string name="capture_step_photo">1. Fotografe</string>
+    <string name="capture_step_confirm">2. Confirme</string>
+    <string name="capture_step_cook">3. Cozinhe</string>
+    <string name="capture_camera_unavailable">Nenhum app de câmera encontrado. Escolha uma foto da galeria.</string>
+
+    <!-- Tela 2: Ingredientes reconhecidos -->
     <string name="ingredients_title">Ingredientes reconhecidos</string>
-    <string name="ingredients_placeholder_next">Ir para receitas</string>
+    <string name="ingredients_count_zero">Nenhum item</string>
+    <plurals name="ingredients_count">
+        <item quantity="one">%d item</item>
+        <item quantity="many">%d itens</item>
+        <item quantity="other">%d itens</item>
+    </plurals>
+    <string name="ingredients_headline">Confira sua lista</string>
+    <string name="ingredients_supporting">Remova o que não quiser usar ou adicione outros ingredientes que estejam à mão.</string>
+    <string name="ingredients_add_label">Adicionar outro ingrediente</string>
+    <string name="ingredients_add_placeholder">Ex.: Alho, tomate, queijo…</string>
+    <string name="ingredients_add_button">Adicionar</string>
+    <string name="ingredients_remove">Remover %1$s</string>
+    <string name="ingredients_empty">Não reconhecemos ingredientes nesta foto. Adicione-os acima ou volte e tente outra foto.</string>
+    <string name="ingredients_loading">Analisando sua foto…</string>
+    <string name="ingredients_suggest_recipes">Sugerir receitas</string>
+
+    <!-- Telas provisórias 3 e 4 (o layout do Stitch entra na Entrega 3) -->
+    <string name="placeholder_message">Tela provisória. O layout do Stitch entra numa próxima fase.</string>
 
     <string name="recipes_title">Receitas sugeridas</string>
     <string name="recipes_placeholder_next">Ver receita de exemplo</string>
