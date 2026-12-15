@@ -134,6 +134,62 @@ class RecipeImageRepositoryTest {
     }
 
     @Test
+    fun arquivoAntigoComOMesmoIdNaoEhReaproveitado() = runTest {
+        // Como a imagem de teste posta à mão no cache, com o nome que só leva o id.
+        File(temp.root, "abc-1.img").writeBytes(byteArrayOf(1, 2, 3))
+        val api = ImageGeminiApi()
+
+        val path = repository(api).getImage(recipe("abc-1"))
+
+        assertTrue(path != File(temp.root, "abc-1.img").absolutePath)
+        assertArrayEquals(pngBytes, File(path!!).readBytes())
+        assertEquals(1, api.requests.size)
+    }
+
+    @Test
+    fun receitaNovaComOMesmoIdGeraOutraFoto() = runTest {
+        val api = ImageGeminiApi()
+        val repository = repository(api)
+
+        val old = repository.getImage(recipe("abc-1", description = "Omelete antiga"))
+        val new = repository.getImage(recipe("abc-1", description = "Omelete nova"))
+
+        assertTrue(old != new)
+        assertEquals(2, api.requests.size)
+    }
+
+    @Test
+    fun clearApagaAsFotosEEsqueceAsGeracoes() = runTest {
+        val api = ImageGeminiApi()
+        val repository = repository(api)
+        repository.getImage(recipe("abc-1"))
+        // Uma falha guardada também é esquecida.
+        api.failWith = 429
+        assertNull(repository.getImage(recipe("abc-2")))
+        api.failWith = null
+
+        repository.clear()
+
+        assertEquals(0, temp.root.listFiles()!!.size)
+        assertNotNull(repository.getImage(recipe("abc-2")))
+        assertNotNull(repository.getImage(recipe("abc-1")))
+        assertEquals("Depois de limpar, gera de novo", 4, api.requests.size)
+    }
+
+    @Test
+    fun arquivoQueSumiuEhGeradoDeNovo() = runTest {
+        val api = ImageGeminiApi()
+        val repository = repository(api)
+        val path = repository.getImage(recipe("abc-1"))!!
+
+        File(path).delete() // o sistema limpou o cache com o app aberto
+
+        val again = repository.getImage(recipe("abc-1"))
+        assertTrue(File(again!!).isFile)
+        assertEquals(2, api.requests.size)
+    }
+
+    @Test
     fun promptSemDescricaoAindaFunciona() {
         val prompt = RecipeImageRemoteDataSource.prompt(recipe("x", description = ""))
         assertTrue("Omelete de queijo" in prompt)

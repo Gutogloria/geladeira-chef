@@ -50,6 +50,8 @@ class RecipesViewModelsTest {
             return pending.getOrPut(recipe.id) { CompletableDeferred() }.await()
         }
 
+        override suspend fun clear() = Unit
+
         fun finish(id: String, path: String?) {
             pending.getOrPut(id) { CompletableDeferred() }.complete(path)
         }

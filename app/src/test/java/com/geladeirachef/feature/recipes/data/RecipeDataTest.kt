@@ -2,6 +2,8 @@ package com.geladeirachef.feature.recipes.data
 
 import com.geladeirachef.core.common.AiFailure
 import com.geladeirachef.core.network.di.NetworkModule
+import com.geladeirachef.feature.recipes.domain.Recipe
+import com.geladeirachef.feature.recipes.domain.RecipeImageRepository
 import com.geladeirachef.testing.FakeGeminiApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
@@ -32,6 +34,20 @@ class RecipeDataTest {
     private fun remote(api: FakeGeminiApi) = RecipeRemoteDataSource(api.client(), json)
 
     private fun local(file: File = File(temp.root, "receitas.json")) = RecipeLocalDataSource(file, json, Dispatchers.Unconfined)
+
+    /** Conta quantas vezes as fotos foram limpas. */
+    private class FakeImages : RecipeImageRepository {
+        var clears = 0
+        override suspend fun getImage(recipe: Recipe): String? = null
+        override suspend fun clear() {
+            clears++
+        }
+    }
+
+    private val images = FakeImages()
+
+    private fun repository(api: FakeGeminiApi, file: File = File(temp.root, "receitas.json")) =
+        RecipeRepositoryImpl(remote(api), local(file), images)
 
     @Test
     fun remotoConverteAsReceitasComIdsELimpaListas() = runTest {
@@ -69,7 +85,7 @@ class RecipeDataTest {
     @Test
     fun repositorioReusaAsReceitasParaAMesmaLista() = runTest {
         val api = FakeGeminiApi(response(recipeJson("Omelete")))
-        val repository = RecipeRepositoryImpl(remote(api), local())
+        val repository = repository(api)
 
         val first = repository.suggestRecipes(listOf("Ovos", "Batata")).getOrThrow()
         val again = repository.suggestRecipes(listOf("batata", "ovos")).getOrThrow()
@@ -82,13 +98,36 @@ class RecipeDataTest {
     }
 
     @Test
+    fun receitasNovasLimpamAsFotosEReceitasReaproveitadasNao() = runTest {
+        val api = FakeGeminiApi(response(recipeJson("Omelete")))
+        val repository = repository(api)
+
+        repository.suggestRecipes(listOf("Ovos")).getOrThrow()
+        assertEquals("Receitas novas apagam as fotos anteriores", 1, images.clears)
+
+        repository.suggestRecipes(listOf("ovos")).getOrThrow()
+        assertEquals("Mesmas receitas guardadas mantêm as fotos", 1, images.clears)
+
+        repository.suggestRecipes(listOf("Batata")).getOrThrow()
+        repository.suggestRecipes(listOf("Ovos")).getOrThrow() // volta à 1ª lista: mesmos ids, receitas novas
+        assertEquals(3, images.clears)
+    }
+
+    @Test
+    fun falhaAoSugerirNaoApagaAsFotos() = runTest {
+        val repository = repository(FakeGeminiApi("não é json"))
+        repository.suggestRecipes(listOf("Ovos"))
+        assertEquals(0, images.clears)
+    }
+
+    @Test
     fun receitasSobrevivemAMorteDoProcessoPeloArquivo() = runTest {
         val file = File(temp.root, "receitas.json")
         val api = FakeGeminiApi(response(recipeJson("Omelete")))
-        val id = RecipeRepositoryImpl(remote(api), local(file)).suggestRecipes(listOf("Ovos")).getOrThrow().single().id
+        val id = repository(api, file).suggestRecipes(listOf("Ovos")).getOrThrow().single().id
 
         // Novo repositório (memória vazia), mesmo arquivo: como depois de o sistema matar o processo.
-        val restored = RecipeRepositoryImpl(remote(api), local(file))
+        val restored = repository(api, file)
 
         assertEquals("Omelete", restored.getRecipe(id)?.name)
         assertNull(restored.getRecipe("nao-existe"))

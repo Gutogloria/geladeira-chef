@@ -48,6 +48,7 @@ class FakeRecipeRepository @Inject constructor() : RecipeRepository {
 /** Sem fotos nos testes instrumentados: os cartões e o detalhe ficam com o ícone. */
 class FakeRecipeImageRepository @Inject constructor() : RecipeImageRepository {
     override suspend fun getImage(recipe: Recipe): String? = null
+    override suspend fun clear() = Unit
 }
 
 /** Troca as receitas e as fotos do Gemini por fakes em todos os testes instrumentados. */

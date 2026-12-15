@@ -10,6 +10,12 @@ interface RecipeImageRepository {
      * Devolve `null` se a foto não puder ser gerada (a tela mantém o ícone).
      */
     suspend fun getImage(recipe: Recipe): String?
+
+    /**
+     * Esquece todas as fotos (arquivos e gerações em andamento). Chamado quando chegam receitas
+     * novas, para nenhuma foto de sugestões anteriores aparecer nelas.
+     */
+    suspend fun clear()
 }
 
 /** Foto do prato de uma receita, ou `null` se não houver. */
