@@ -41,7 +41,7 @@ class GeminiClientTest {
         apiKey: String = "chave-de-teste",
         baseUrl: String = server.url("/").toString(),
     ): GeminiClient {
-        val config = GeminiConfig(apiKey = apiKey, model = "modelo-teste", baseUrl = baseUrl)
+        val config = GeminiConfig(apiKey = apiKey, model = "modelo-teste", baseUrl = baseUrl, imageModel = "modelo-imagem")
         val okHttp = NetworkModule.provideOkHttpClient(config)
         val api = NetworkModule.provideGeminiApi(NetworkModule.provideRetrofit(config, okHttp, json))
         return GeminiClient(api, config, Dispatchers.Unconfined)
@@ -162,6 +162,66 @@ class GeminiClientTest {
         val unreachable = server.url("/").toString()
         server.close()
         client(baseUrl = unreachable).generateJson("p", schema).assertFailure<AiFailure.NoInternet>()
+    }
+
+    // ---- generateImage ----
+
+    private fun imageBody(mimeType: String = "image/png", data: String = "UE5H") =
+        """{"candidates":[{"content":{"role":"model","parts":[{"inlineData":{"mimeType":"$mimeType","data":"$data"}}]},"finishReason":"STOP"}]}"""
+
+    @Test
+    fun imagemUsaOModeloDeImagemPedeIMAGEEDevolveOsBytes() = runTest {
+        enqueue(200, imageBody(data = "UE5H")) // "PNG" em base64
+
+        val image = client().generateImage("Foto de omelete", aspectRatio = "16:9").getOrThrow()
+
+        assertEquals("image/png", image.mimeType)
+        assertEquals("PNG", image.bytes.decodeToString())
+        val request = server.takeRequest()
+        assertEquals("/v1beta/models/modelo-imagem:generateContent", request.url.encodedPath)
+        assertEquals("chave-de-teste", request.headers[ApiKeyInterceptor.HEADER])
+        val body = json.parseToJsonElement(request.body!!.utf8()).jsonObject
+        val config = body.getValue("generationConfig").jsonObject
+        assertEquals(listOf("IMAGE"), config.getValue("responseModalities").jsonArray.map { it.jsonPrimitive.content })
+        assertEquals("16:9", config.getValue("imageConfig").jsonObject.getValue("aspectRatio").jsonPrimitive.content)
+        assertTrue("Sem schema JSON no pedido de imagem", "responseJsonSchema" !in config)
+        val parts = body.getValue("contents").jsonArray[0].jsonObject.getValue("parts").jsonArray
+        assertEquals("Foto de omelete", parts.single().jsonObject.getValue("text").jsonPrimitive.content)
+    }
+
+    @Test
+    fun imagemIgnoraTextoAntesDaImagem() = runTest {
+        enqueue(
+            200,
+            """{"candidates":[{"content":{"parts":[{"text":"Aqui está"},{"inlineData":{"mimeType":"image/jpeg","data":"SlBH"}}]}}]}""",
+        )
+        val image = client().generateImage("p", "16:9").getOrThrow()
+        assertEquals("image/jpeg", image.mimeType)
+        assertEquals("JPG", image.bytes.decodeToString())
+    }
+
+    @Test
+    fun respostaSemImagemViraRespostaInvalida() = runTest {
+        enqueue(200, successBody("Não consigo gerar"))
+        assertTrue(client().generateImage("p", "16:9").exceptionOrNull() is AiFailure.InvalidResponse)
+    }
+
+    @Test
+    fun imagemSemCotaViraLimiteDeUso() = runTest {
+        enqueue(429, """{"error":{"code":429,"status":"RESOURCE_EXHAUSTED"}}""")
+        assertTrue(client().generateImage("p", "16:9").exceptionOrNull() is AiFailure.RateLimited)
+    }
+
+    @Test
+    fun imagemBloqueadaViraBlocked() = runTest {
+        enqueue(200, """{"candidates":[{"finishReason":"IMAGE_SAFETY"}]}""")
+        assertTrue(client().generateImage("p", "16:9").exceptionOrNull() is AiFailure.Blocked)
+    }
+
+    @Test
+    fun imagemSemChaveFalhaSemChamarOServidor() = runTest {
+        assertTrue(client(apiKey = "").generateImage("p", "16:9").exceptionOrNull() is AiFailure.MissingApiKey)
+        assertEquals(0, server.requestCount)
     }
 
     @Test

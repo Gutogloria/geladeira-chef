@@ -2,6 +2,7 @@ package com.geladeirachef.feature.ingredients.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -36,8 +37,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
@@ -171,6 +174,7 @@ private fun IngredientList(
         itemsIndexed(state.ingredients, key = { _, name -> name }) { index, name ->
             IngredientItem(
                 name = name,
+                emoji = state.emojis[name],
                 highlightSecondary = index % 2 == 1,
                 onRemoveClick = { onRemoveIngredientClick(name) },
                 modifier = Modifier.animateItem(),
@@ -244,6 +248,7 @@ private fun AddIngredientRow(
 @Composable
 private fun IngredientItem(
     name: String,
+    emoji: String?,
     highlightSecondary: Boolean,
     onRemoveClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -261,11 +266,22 @@ private fun IngredientItem(
                 .padding(start = spacing.md, end = spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_nutrition),
-                contentDescription = null,
-                tint = if (highlightSecondary) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary,
-            )
+            Box(modifier = Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+                if (emoji != null) {
+                    // Decorativo para o leitor de tela (o nome ao lado já diz o que é); a tag serve aos testes.
+                    Text(
+                        text = emoji,
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.clearAndSetSemantics { testTag = emojiTestTag(emoji) },
+                    )
+                } else {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_nutrition),
+                        contentDescription = null,
+                        tint = if (highlightSecondary) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
             Spacer(Modifier.size(spacing.sm + spacing.xs))
             Text(
                 text = name,
@@ -284,6 +300,9 @@ private fun IngredientItem(
         }
     }
 }
+
+/** Tag de teste do emoji de um ingrediente. */
+internal fun emojiTestTag(emoji: String) = "ingredient-emoji-$emoji"
 
 @Composable
 private fun SuggestRecipesBar(enabled: Boolean, onClick: () -> Unit) {
@@ -313,7 +332,10 @@ private fun SuggestRecipesBar(enabled: Boolean, onClick: () -> Unit) {
 private fun IngredientsScreenReadyPreview() {
     GeladeiraChefTheme {
         IngredientsScreen(
-            uiState = IngredientsUiState.Ready(listOf("Ovos", "Tomate", "Queijo muçarela", "Cebola")),
+            uiState = IngredientsUiState.Ready(
+                ingredients = listOf("Ovos", "Tomate", "Queijo muçarela", "Cebola"),
+                emojis = mapOf("Ovos" to "🥚", "Tomate" to "🍅", "Queijo muçarela" to "🧀"),
+            ),
             onBackClick = {}, onRetryClick = {}, onNewIngredientChange = {},
             onAddIngredientClick = {}, onRemoveIngredientClick = {}, onSuggestRecipesClick = {},
         )

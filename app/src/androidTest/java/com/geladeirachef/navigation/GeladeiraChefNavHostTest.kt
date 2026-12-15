@@ -14,7 +14,10 @@ import com.geladeirachef.HiltTestActivity
 import com.geladeirachef.R
 import com.geladeirachef.core.designsystem.theme.GeladeiraChefTheme
 import com.geladeirachef.feature.capture.navigation.CaptureDestination
+import androidx.compose.ui.test.onNodeWithTag
+import com.geladeirachef.feature.ingredients.FAKE_EMOJIS
 import com.geladeirachef.feature.ingredients.FAKE_INGREDIENTS
+import com.geladeirachef.feature.ingredients.ui.emojiTestTag
 import com.geladeirachef.feature.ingredients.navigation.IngredientsDestination
 import com.geladeirachef.feature.recipes.FAKE_RECIPES
 import com.geladeirachef.feature.recipes.navigation.RecipeDetailDestination
@@ -86,6 +89,7 @@ class GeladeiraChefNavHostTest {
         assertCurrentRoute<IngredientsDestination>()
         assertEquals(PHOTO_URI, navController.currentBackStackEntry?.toRoute<IngredientsDestination>()?.photoUri)
         FAKE_INGREDIENTS.forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
+        FAKE_EMOJIS.values.forEach { composeRule.onNodeWithTag(emojiTestTag(it)).assertIsDisplayed() }
     }
 
     @Test

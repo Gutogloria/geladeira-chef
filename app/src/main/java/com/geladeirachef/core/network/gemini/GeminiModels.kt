@@ -36,6 +36,15 @@ data class GenerationConfig(
     val responseMimeType: String? = null,
     val responseJsonSchema: JsonObject? = null,
     val temperature: Double? = null,
+    /** `["IMAGE"]` para pedir uma imagem aos modelos de imagem. Vazio equivale a só texto. */
+    val responseModalities: List<String>? = null,
+    val imageConfig: ImageConfig? = null,
+)
+
+@Serializable
+data class ImageConfig(
+    /** Proporção da imagem, por exemplo `"16:9"`. */
+    val aspectRatio: String? = null,
 )
 
 @Serializable

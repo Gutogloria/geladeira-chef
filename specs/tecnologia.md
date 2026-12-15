@@ -13,7 +13,7 @@ O projeto segue **obrigatoriamente** a skill [`android-architecture`](../.claude
 | Navegação | Navigation Compose com rotas type-safe |
 | Assíncrono | Coroutines e Flow |
 | Rede | Retrofit + OkHttp + kotlinx.serialization |
-| Imagens | Coil (exibir a foto) |
+| Imagens | Coil 3 (`AsyncImage`) para exibir as fotos dos pratos |
 | Foto | Seletor de arquivos do Android (`OpenDocument`, `image/*`) e captura pela câmera via Activity Result |
 | Build | Gradle Kotlin DSL + version catalog |
 | minSdk | 26 (Android 8.0) |
@@ -23,10 +23,11 @@ O projeto segue **obrigatoriamente** a skill [`android-architecture`](../.claude
 ## IA: Gemini lendo a foto
 - A IA do app é o **Gemini**, chamado direto pela **API REST** com Retrofit. Não há servidor intermediário.
 - A chave é `GEMINI_API_KEY`, em `local.properties`, exposta via `BuildConfig` (conforme a skill). A limitação de a chave ficar extraível do APK foi aceita para este projeto.
-- O modelo usado é um modelo Gemini multimodal, definido num único lugar (`core/network`), para poder ser trocado sem mexer nas features.
-- São duas chamadas, uma para cada etapa do fluxo:
-  1. **Reconhecer ingredientes:** envia a foto (reduzida e comprimida antes do envio) e recebe a lista de ingredientes.
-  2. **Sugerir receitas:** envia a lista **já editada pelo usuário** e recebe exatamente 3 receitas, cada uma com nome, tempo de preparo, dificuldade, ingredientes usados, ingredientes que faltam e passo a passo.
+- Os modelos ficam definidos num único lugar (`GeminiConfig`, em `core/network`), para poderem ser trocados sem mexer nas features: um modelo multimodal de texto e um modelo de imagem (`gemini-3.1-flash-lite-image`, desde a Entrega 4).
+- São três tipos de chamada, uma para cada etapa do fluxo:
+  1. **Reconhecer ingredientes:** envia a foto (reduzida e comprimida antes do envio) e recebe a lista de ingredientes, cada um com um emoji que o represente.
+  2. **Sugerir receitas:** envia a lista **já editada pelo usuário** e recebe exatamente 3 receitas, cada uma com nome, descrição curta, tempo de preparo, dificuldade, ingredientes usados, ingredientes que faltam e passo a passo.
+  3. **Foto do prato:** depois que as receitas chegam, pede ao modelo de imagem as 3 fotos em paralelo. Cada foto é gerada uma vez, guardada no cache e usada no cartão e no detalhe. Se falhar, a tela mantém a área ilustrada com ícone; a falha não vira estado de erro.
 - As respostas são pedidas em **JSON estruturado** (com schema de resposta) e convertidas em DTOs na camada `data`, depois em modelos de domínio. Prompts e textos da resposta em pt-BR.
 - Falhas (sem internet, chave inválida, limite de uso, resposta fora do formato, foto sem ingredientes) viram erros do domínio e aparecem como estado de erro na tela, com opção de tentar de novo.
 

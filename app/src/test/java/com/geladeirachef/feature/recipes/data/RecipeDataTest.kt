@@ -22,7 +22,7 @@ class RecipeDataTest {
     private val json = NetworkModule.provideJson()
 
     private fun recipeJson(name: String, steps: Int = 2) = """
-        {"nome":"$name","tempoMinutos":20,"dificuldade":"Fácil","porcoes":2,
+        {"nome":"$name","descricao":" Prato dourado e cremoso. ","tempoMinutos":20,"dificuldade":"Fácil","porcoes":2,
          "ingredientesQueTenho":["2 ovos"," "],"ingredientesQueFaltam":[" alho"],
          "passos":[${(1..steps).joinToString(",") { """{"titulo":"Passo $it","descricao":"Faça $it"}""" }}]}
     """.trimIndent()
@@ -43,6 +43,7 @@ class RecipeDataTest {
         assertEquals(listOf("2 ovos"), recipes[0].usedIngredients)
         assertEquals(listOf("Alho"), recipes[0].missingIngredients)
         assertEquals("Passo 1", recipes[0].steps[0].title)
+        assertEquals("Prato dourado e cremoso.", recipes[0].description)
         val prompt = api.requests.single().contents[0].parts.single().text.orEmpty()
         assertTrue("O prompt leva a lista: $prompt", "Ovos, Batata" in prompt)
         assertEquals(RecipeRemoteDataSource.SCHEMA, api.requests.single().generationConfig?.responseJsonSchema)
@@ -93,6 +94,20 @@ class RecipeDataTest {
         assertNull(restored.getRecipe("nao-existe"))
         assertNotNull(restored.suggestRecipes(listOf("Ovos")).getOrNull())
         assertEquals(1, api.requests.size)
+    }
+
+    @Test
+    fun receitasGuardadasAntesDaDescricaoContinuamAbrindo() = runTest {
+        val file = File(temp.root, "receitas.json").apply {
+            writeText(
+                """{"ingredientsKey":"ovos","recipes":[{"id":"a-1","name":"Omelete","prepTimeMinutes":10,
+                "difficulty":"Fácil","servings":1,"usedIngredients":["2 ovos"],"missingIngredients":[],
+                "steps":[{"title":"Bata","description":"Bata os ovos"}]}]}""",
+            )
+        }
+        val recipe = local(file).load()!!.recipes.single()
+        assertEquals("Omelete", recipe.name)
+        assertEquals("", recipe.description)
     }
 
     @Test

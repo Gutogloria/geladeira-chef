@@ -72,14 +72,14 @@ fun RecipesScreen(
                 onRetryClick = onRetryClick,
                 modifier = contentModifier,
             )
-            is RecipesUiState.Ready -> RecipeList(uiState.recipes, ingredientCount, onRecipeClick, contentModifier)
+            is RecipesUiState.Ready -> RecipeList(uiState, ingredientCount, onRecipeClick, contentModifier)
         }
     }
 }
 
 @Composable
 private fun RecipeList(
-    recipes: List<Recipe>,
+    state: RecipesUiState.Ready,
     ingredientCount: Int,
     onRecipeClick: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -108,14 +108,19 @@ private fun RecipeList(
                 )
             }
         }
-        itemsIndexed(recipes, key = { _, recipe -> recipe.id }) { index, recipe ->
-            RecipeCard(recipe = recipe, index = index, onClick = { onRecipeClick(recipe.id) })
+        itemsIndexed(state.recipes, key = { _, recipe -> recipe.id }) { index, recipe ->
+            RecipeCard(
+                recipe = recipe,
+                imagePath = state.images[recipe.id],
+                index = index,
+                onClick = { onRecipeClick(recipe.id) },
+            )
         }
     }
 }
 
 @Composable
-private fun RecipeCard(recipe: Recipe, index: Int, onClick: () -> Unit) {
+private fun RecipeCard(recipe: Recipe, imagePath: String?, index: Int, onClick: () -> Unit) {
     val spacing = MaterialTheme.spacing
     Surface(
         onClick = onClick,
@@ -125,7 +130,7 @@ private fun RecipeCard(recipe: Recipe, index: Int, onClick: () -> Unit) {
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column {
-            RecipeArt(index = index, height = 128.dp)
+            RecipePhoto(imagePath = imagePath, index = index, height = 128.dp)
             Column(
                 modifier = Modifier.padding(spacing.md),
                 verticalArrangement = Arrangement.spacedBy(spacing.sm + spacing.xs),

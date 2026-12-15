@@ -22,6 +22,7 @@ internal data class RecipesResponseDto(val receitas: List<RecipeDto> = emptyList
 @Serializable
 internal data class RecipeDto(
     val nome: String = "",
+    val descricao: String = "",
     val tempoMinutos: Int = 0,
     val dificuldade: String = "",
     val porcoes: Int = 0,
@@ -69,6 +70,7 @@ class RecipeRemoteDataSource @Inject constructor(
             usedIngredients = ingredientesQueTenho.cleanLines(),
             missingIngredients = ingredientesQueFaltam.cleanLines(),
             steps = steps,
+            description = descricao.trim(),
         )
     }
 
@@ -89,6 +91,7 @@ class RecipeRemoteDataSource @Inject constructor(
             - Tudo em português do Brasil, com acentuação correta (ex.: "xícara", "óleo", "até").
             - Considere que ela tem sal, óleo e água; qualquer outro item que não está na lista vai em "ingredientesQueFaltam" (no máximo 4).
             - "ingredientesQueTenho": os itens da lista que a receita usa, com quantidade (ex.: "2 ovos", "1/2 cebola picada").
+            - "descricao": uma frase curta e apetitosa sobre o prato pronto (aparência, textura, como é servido).
             - "tempoMinutos": tempo total realista, em minutos.
             - "passos": de 3 a 6 passos, cada um com um título curto e uma descrição de uma ou duas frases.
             - Prefira receitas que usem mais ingredientes da lista e precisem de menos compras.
@@ -105,6 +108,7 @@ class RecipeRemoteDataSource @Inject constructor(
                         "type" to JsonPrimitive("object"),
                         "properties" to obj(
                             "nome" to stringType(),
+                            "descricao" to stringType(),
                             "tempoMinutos" to obj("type" to JsonPrimitive("integer")),
                             "dificuldade" to obj(
                                 "type" to JsonPrimitive("string"),
@@ -123,7 +127,7 @@ class RecipeRemoteDataSource @Inject constructor(
                             ),
                         ),
                         "required" to required(
-                            "nome", "tempoMinutos", "dificuldade", "porcoes",
+                            "nome", "descricao", "tempoMinutos", "dificuldade", "porcoes",
                             "ingredientesQueTenho", "ingredientesQueFaltam", "passos",
                         ),
                     ),

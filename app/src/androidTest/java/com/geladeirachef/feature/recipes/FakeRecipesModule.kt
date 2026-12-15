@@ -2,6 +2,7 @@ package com.geladeirachef.feature.recipes
 
 import com.geladeirachef.feature.recipes.di.RecipesModule
 import com.geladeirachef.feature.recipes.domain.Recipe
+import com.geladeirachef.feature.recipes.domain.RecipeImageRepository
 import com.geladeirachef.feature.recipes.domain.RecipeRepository
 import com.geladeirachef.feature.recipes.domain.RecipeStep
 import dagger.Binds
@@ -44,10 +45,18 @@ class FakeRecipeRepository @Inject constructor() : RecipeRepository {
     override suspend fun getRecipe(id: String): Recipe? = FAKE_RECIPES.firstOrNull { it.id == id }
 }
 
-/** Troca as receitas do Gemini por [FAKE_RECIPES] em todos os testes instrumentados. */
+/** Sem fotos nos testes instrumentados: os cartões e o detalhe ficam com o ícone. */
+class FakeRecipeImageRepository @Inject constructor() : RecipeImageRepository {
+    override suspend fun getImage(recipe: Recipe): String? = null
+}
+
+/** Troca as receitas e as fotos do Gemini por fakes em todos os testes instrumentados. */
 @Module
 @TestInstallIn(components = [SingletonComponent::class], replaces = [RecipesModule::class])
 abstract class FakeRecipesModule {
     @Binds
     abstract fun bindRecipeRepository(impl: FakeRecipeRepository): RecipeRepository
+
+    @Binds
+    abstract fun bindRecipeImageRepository(impl: FakeRecipeImageRepository): RecipeImageRepository
 }

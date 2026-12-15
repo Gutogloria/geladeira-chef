@@ -2,6 +2,7 @@ package com.geladeirachef.feature.ingredients.ui
 
 import androidx.lifecycle.SavedStateHandle
 import com.geladeirachef.core.common.AiFailure
+import com.geladeirachef.feature.ingredients.domain.Ingredient
 import com.geladeirachef.feature.ingredients.domain.IngredientRepository
 import com.geladeirachef.feature.ingredients.domain.RecognizeIngredientsUseCase
 import com.geladeirachef.testing.MainDispatcherRule
@@ -16,15 +17,17 @@ class IngredientsViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private class FakeRepository(var result: Result<List<String>>) : IngredientRepository {
+    private class FakeRepository(var result: Result<List<Ingredient>>) : IngredientRepository {
         var calls = 0
-        override suspend fun recognizeIngredients(photoUri: String): Result<List<String>> {
+        override suspend fun recognizeIngredients(photoUri: String): Result<List<Ingredient>> {
             calls++
             return result
         }
     }
 
-    private val repository = FakeRepository(Result.success(listOf("Ovos", "Tomate")))
+    private fun names(vararg names: String) = Result.success(names.map { Ingredient(it) })
+
+    private val repository = FakeRepository(Result.success(listOf(Ingredient("Ovos", "🥚"), Ingredient("Tomate"))))
     private val savedStateHandle = SavedStateHandle()
 
     private fun viewModel() = IngredientsViewModel(
@@ -52,7 +55,7 @@ class IngredientsViewModelTest {
         val error = viewModel.uiState.value as IngredientsUiState.Error
         assertTrue(error.failure is AiFailure.NoInternet)
 
-        repository.result = Result.success(listOf("Leite"))
+        repository.result = names("Leite")
         viewModel.onRetryClick()
 
         assertEquals(listOf("Leite"), viewModel.ready.ingredients)
@@ -111,6 +114,20 @@ class IngredientsViewModelTest {
         val recreated = viewModel()
 
         assertEquals(listOf("Ovos"), recreated.ready.ingredients)
+        assertEquals(mapOf("Ovos" to "🥚"), recreated.ready.emojis)
         assertEquals(1, repository.calls)
+    }
+
+    @Test
+    fun emojisDoGeminiFicamNoEstadoEOsAdicionadosAMaoUsamOIcone() {
+        val viewModel = viewModel()
+        assertEquals(mapOf("Ovos" to "🥚"), viewModel.ready.emojis)
+
+        viewModel.onNewIngredientChange("Arroz")
+        viewModel.onAddIngredientClick()
+        viewModel.onRemoveIngredientClick("Ovos")
+
+        assertEquals(listOf("Tomate", "Arroz"), viewModel.ready.ingredients)
+        assertEquals(emptyMap<String, String>(), viewModel.ready.emojis)
     }
 }

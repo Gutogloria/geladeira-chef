@@ -21,9 +21,11 @@ sealed interface IngredientsUiState {
 
     data class Error(val failure: Throwable) : IngredientsUiState
 
+    /** @property emojis emoji de cada ingrediente pelo nome; quem não está aqui usa o ícone genérico. */
     data class Ready(
         val ingredients: List<String>,
         val newIngredient: String = "",
+        val emojis: Map<String, String> = emptyMap(),
     ) : IngredientsUiState {
         val canSuggestRecipes: Boolean get() = ingredients.isNotEmpty()
     }
@@ -46,7 +48,8 @@ class IngredientsViewModel @AssistedInject constructor(
     init {
         val saved = savedStateHandle.get<ArrayList<String>>(KEY_INGREDIENTS)
         if (saved != null) {
-            _uiState.value = IngredientsUiState.Ready(saved.toList())
+            val emojis = savedStateHandle.get<HashMap<String, String>>(KEY_EMOJIS).orEmpty()
+            _uiState.value = IngredientsUiState.Ready(saved.toList(), emojis = emojis)
         } else {
             analyzePhoto()
         }
@@ -70,26 +73,36 @@ class IngredientsViewModel @AssistedInject constructor(
         } else {
             state.ingredients + name
         }
-        setReady(ingredients)
+        setReady(ingredients, emojis = state.emojis)
     }
 
     fun onRemoveIngredientClick(name: String) {
         val state = _uiState.value as? IngredientsUiState.Ready ?: return
-        setReady(state.ingredients - name, newIngredient = state.newIngredient)
+        setReady(state.ingredients - name, newIngredient = state.newIngredient, emojis = state.emojis - name)
     }
 
     private fun analyzePhoto() {
         _uiState.value = IngredientsUiState.Loading
         viewModelScope.launch {
             recognizeIngredients(photoUri)
-                .onSuccess { setReady(it) }
+                .onSuccess { ingredients ->
+                    setReady(
+                        ingredients = ingredients.map { it.name },
+                        emojis = ingredients.mapNotNull { i -> i.emoji?.let { i.name to it } }.toMap(),
+                    )
+                }
                 .onFailure { _uiState.value = IngredientsUiState.Error(it) }
         }
     }
 
-    private fun setReady(ingredients: List<String>, newIngredient: String = "") {
+    private fun setReady(
+        ingredients: List<String>,
+        newIngredient: String = "",
+        emojis: Map<String, String> = emptyMap(),
+    ) {
         savedStateHandle[KEY_INGREDIENTS] = ArrayList(ingredients)
-        _uiState.value = IngredientsUiState.Ready(ingredients, newIngredient)
+        savedStateHandle[KEY_EMOJIS] = HashMap(emojis)
+        _uiState.value = IngredientsUiState.Ready(ingredients, newIngredient, emojis)
     }
 
     @AssistedFactory
@@ -99,5 +112,6 @@ class IngredientsViewModel @AssistedInject constructor(
 
     private companion object {
         const val KEY_INGREDIENTS = "ingredients"
+        const val KEY_EMOJIS = "ingredient_emojis"
     }
 }

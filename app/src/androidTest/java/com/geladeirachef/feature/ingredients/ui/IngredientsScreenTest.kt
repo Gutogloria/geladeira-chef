@@ -1,10 +1,15 @@
 package com.geladeirachef.feature.ingredients.ui
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
@@ -70,6 +75,19 @@ class IngredientsScreenTest {
 
         composeRule.onNodeWithText(text(R.string.ingredients_suggest_recipes)).assertIsEnabled().performClick()
         assertEquals(listOf("Ovos", "Tomate"), suggested)
+    }
+
+    @Test
+    fun ingredienteComEmojiMostraOEmojiESemEmojiMostraOIcone() {
+        show(IngredientsUiState.Ready(listOf("Batata", "Arroz"), emojis = mapOf("Batata" to "🥔")))
+
+        composeRule.onNodeWithTag(emojiTestTag("🥔")).assertIsDisplayed()
+        composeRule.onAllNodes(hasTestTagPrefix("ingredient-emoji-")).assertCountEquals(1)
+        composeRule.onNodeWithText("Arroz").assertIsDisplayed()
+    }
+
+    private fun hasTestTagPrefix(prefix: String) = SemanticsMatcher("testTag começa com $prefix") { node ->
+        node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith(prefix) == true
     }
 
     @Test

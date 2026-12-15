@@ -75,13 +75,13 @@ fun RecipeDetailScreen(
         when (uiState) {
             RecipeDetailUiState.Loading -> LoadingState(message = "", modifier = Modifier.padding(innerPadding))
             RecipeDetailUiState.NotFound -> NotFound(onBackClick, Modifier.padding(innerPadding))
-            is RecipeDetailUiState.Ready -> RecipeDetail(uiState.recipe, innerPadding)
+            is RecipeDetailUiState.Ready -> RecipeDetail(uiState.recipe, uiState.imagePath, innerPadding)
         }
     }
 }
 
 @Composable
-private fun RecipeDetail(recipe: Recipe, innerPadding: PaddingValues) {
+private fun RecipeDetail(recipe: Recipe, imagePath: String?, innerPadding: PaddingValues) {
     val spacing = MaterialTheme.spacing
     val layoutDirection = LocalLayoutDirection.current
     val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
@@ -95,7 +95,7 @@ private fun RecipeDetail(recipe: Recipe, innerPadding: PaddingValues) {
         ),
         verticalArrangement = Arrangement.spacedBy(spacing.sm + spacing.xs),
     ) {
-        item(key = "hero") { Hero(recipe) }
+        item(key = "hero") { Hero(recipe, imagePath) }
 
         section(key = "have", title = R.string.recipe_have, count = recipe.usedIngredients.size)
         itemsIndexed(recipe.usedIngredients, key = { i, _ -> "have-$i" }) { _, text ->
@@ -124,10 +124,11 @@ private fun RecipeDetail(recipe: Recipe, innerPadding: PaddingValues) {
 }
 
 @Composable
-private fun Hero(recipe: Recipe) {
+private fun Hero(recipe: Recipe, imagePath: String?) {
     val spacing = MaterialTheme.spacing
     Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-        RecipeArt(
+        RecipePhoto(
+            imagePath = imagePath,
             // Mesmo ícone e cores do cartão da tela 3 (ids terminam com a posição: "...-1", "...-2").
             index = recipe.id.substringAfterLast('-').toIntOrNull()?.minus(1) ?: 0,
             height = 180.dp,

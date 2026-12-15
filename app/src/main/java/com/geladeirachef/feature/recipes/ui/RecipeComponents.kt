@@ -18,20 +18,52 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.geladeirachef.R
 import com.geladeirachef.core.designsystem.theme.extendedColors
 import com.geladeirachef.core.designsystem.theme.spacing
 import com.geladeirachef.feature.recipes.domain.Recipe
+import java.io.File
 
 private val artIcons = listOf(R.drawable.ic_skillet, R.drawable.ic_restaurant_menu, R.drawable.ic_nutrition)
 
 /**
- * Área ilustrada no lugar da foto do prato do Stitch (o app não gera imagens):
+ * Foto do prato (Stitch) gerada por IA, sobre a [RecipeArt]: enquanto [imagePath] é `null`,
+ * ou se o arquivo não puder ser lido, aparece a área ilustrada com o ícone.
+ */
+@Composable
+fun RecipePhoto(imagePath: String?, index: Int, height: Dp, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(height),
+    ) {
+        RecipeArt(index = index, height = height)
+        if (imagePath != null) {
+            AsyncImage(
+                model = File(imagePath),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .matchParentSize()
+                    .testTag(RECIPE_PHOTO_TEST_TAG),
+            )
+        }
+    }
+}
+
+/** Tag de teste da foto do prato. */
+internal const val RECIPE_PHOTO_TEST_TAG = "recipe-photo"
+
+/**
+ * Área ilustrada usada enquanto a foto do prato não chega (ou se ela falhar):
  * degradê menta/pêssego do tema com um ícone de cozinha, variando por receita.
  */
 @Composable

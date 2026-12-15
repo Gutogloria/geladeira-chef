@@ -11,6 +11,7 @@ import com.geladeirachef.core.network.gemini.GeminiImage
 import com.geladeirachef.core.network.gemini.GeminiPart
 import com.geladeirachef.core.network.gemini.GenerateContentRequest
 import com.geladeirachef.core.network.gemini.GenerateContentResponse
+import com.geladeirachef.feature.ingredients.domain.Ingredient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -44,15 +45,17 @@ class IngredientRemoteDataSourceTest {
     )
 
     @Test
-    fun enviaAFotoComOSchemaELeALista() = runTest {
-        val api = FakeGeminiApi("""{"ingredientes":["Ovos","Tomate"]}""")
+    fun enviaAFotoComOSchemaELeAListaComEmojis() = runTest {
+        val api = FakeGeminiApi("""{"ingredientes":[{"nome":"Ovos","emoji":"🥚"},{"nome":"Tomate"}]}""")
 
         val result = dataSource(api).recognizeIngredients("content://foto")
 
-        assertEquals(listOf("Ovos", "Tomate"), result.getOrThrow())
+        assertEquals(listOf(Ingredient("Ovos", "🥚"), Ingredient("Tomate", "")), result.getOrThrow())
         val request = api.lastRequest!!
         assertEquals("Rk9UTw==", request.contents[0].parts[0].inlineData?.data)
         assertEquals(IngredientRemoteDataSource.SCHEMA, request.generationConfig?.responseJsonSchema)
+        assertTrue("O schema pede o emoji", "\"emoji\"" in IngredientRemoteDataSource.SCHEMA.toString())
+        assertTrue("O prompt pede o emoji", "emoji" in IngredientRemoteDataSource.PROMPT)
     }
 
     @Test

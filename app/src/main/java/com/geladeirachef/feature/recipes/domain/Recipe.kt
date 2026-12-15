@@ -18,6 +18,8 @@ data class Recipe(
     val usedIngredients: List<String>,
     val missingIngredients: List<String>,
     val steps: List<RecipeStep>,
+    /** Uma frase sobre o prato; usada no pedido da foto. Vazia nas receitas guardadas antes da Entrega 4. */
+    val description: String = "",
 )
 
 @Serializable
